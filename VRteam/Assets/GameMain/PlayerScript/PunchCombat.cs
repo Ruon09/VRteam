@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.XR;
 
 [DefaultExecutionOrder(200)]
 public class PunchCombat : MonoBehaviour
@@ -20,9 +21,17 @@ public class PunchCombat : MonoBehaviour
     [Header("Hit visual")]
     [SerializeField] private HitImpactEffect hitEffectPrefab;
     [SerializeField, Min(.1f)] private float hitEffectScale = 1f;
+    [Header("Hit haptics")]
+    [SerializeField, Range(0f, 1f)] private float normalHitAmplitude = .45f;
+    [SerializeField, Range(0f, 1f)] private float skillHitAmplitude = .65f;
+    [SerializeField, Min(0f)] private float hitHapticDuration = .12f;
+    private XRNode hitHand;
+    private bool leftHitFeedbackSent;
+    private bool rightHitFeedbackSent;
     private Vector3 hitOrigin;
     private bool straightAttack;
     public event System.Action AttackFinished;
+    public event System.Action<bool> HitConfirmed;
     private bool skillAttack;
     private Vector3 gestureDirection;
     public void PrepareAttack(bool isSkill,Vector3 direction){skillAttack=isSkill;gestureDirection=direction.normalized;}
@@ -41,6 +50,7 @@ public class PunchCombat : MonoBehaviour
 
     public void BeginAttack()
     {
+        leftHitFeedbackSent = rightHitFeedbackSent = false;
         jabHits.Clear();
         crossHits.Clear();
         leftActive = rightActive = false;
@@ -70,6 +80,7 @@ public class PunchCombat : MonoBehaviour
     {
         Vector3 position = fist.transform.TransformPoint(fist.center);
         hitOrigin=position;
+        hitHand = fist == leftFist ? XRNode.LeftHand : XRNode.RightHand;
         fist.enabled = active;
         if (active)
         {
@@ -115,12 +126,28 @@ public class PunchCombat : MonoBehaviour
             float multiplier=skillAttack?1f:normalDamageMultiplier;
             var weak=collider.GetComponentInParent<WeakPointTarget>();
             float bonus=skillAttack && weak!=null?weak.Multiplier(gestureDirection,Camera.main):1f;
+            bool wasSkill = skillAttack;
             if(target.TryTakeDamage(Mathf.Max(1,Mathf.RoundToInt(damage*multiplier*bonus))))
             {
+                HitConfirmed?.Invoke(wasSkill);
                 if(bonus>1f)weak.ShowHit(bonus);
+                SendHitHaptics();
                 SpawnImpact(collider);
             }
         }
+    }
+
+    private void SendHitHaptics()
+    {
+        // Multiple colliders or targets must not repeatedly restart the same pulse.
+        bool left = hitHand == XRNode.LeftHand;
+        if (left ? leftHitFeedbackSent : rightHitFeedbackSent) return;
+        if (left) leftHitFeedbackSent = true;
+        else rightHitFeedbackSent = true;
+        var device = InputDevices.GetDeviceAtXRNode(hitHand);
+        if (device.isValid && device.TryGetHapticCapabilities(out var capabilities) && capabilities.supportsImpulse)
+            device.SendHapticImpulse(0, Mathf.Clamp01(skillAttack ? skillHitAmplitude : normalHitAmplitude),
+                Mathf.Max(0f, hitHapticDuration));
     }
 
     private void SpawnImpact(Collider collider)

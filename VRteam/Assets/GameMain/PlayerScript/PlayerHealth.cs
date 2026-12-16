@@ -14,6 +14,7 @@ public class PlayerHealth : MonoBehaviour, IDamageable
     [SerializeField] private Transform healthFill;
 
     public event System.Action Defeated;
+    public event System.Action DamageReceived;
     public int CurrentHealth { get; private set; }
     public bool IsAlive => CurrentHealth > 0;
     public Transform Head => head;
@@ -48,6 +49,7 @@ public class PlayerHealth : MonoBehaviour, IDamageable
         if (!isActiveAndEnabled || !IsAlive || damage <= 0 || Time.time < invulnerableUntil)
             return false;
         CurrentHealth = Mathf.Max(0, CurrentHealth - 1);
+        DamageReceived?.Invoke();
         invulnerableUntil = Time.time + invulnerabilitySeconds;
         feedbackUntil = Time.time + 0.25f;
         var device = InputDevices.GetDeviceAtXRNode(XRNode.RightHand);
