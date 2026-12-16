@@ -25,6 +25,7 @@ public class VRSwingSkill : MonoBehaviour
     private int feedbackIndex = -1;
     private Color feedbackColor;
     private MaterialPropertyBlock properties;
+    public event System.Action SkillStarted;
     public bool IsSkillActive { get; private set; }
     public static string StateName(AttackKind kind) => kind.ToString();
     public float CooldownDuration(AttackKind kind) => skillCooldownSeconds!=null && (int)kind<skillCooldownSeconds.Length ? Mathf.Max(.01f,skillCooldownSeconds[(int)kind]) : 3f;
@@ -50,6 +51,7 @@ public class VRSwingSkill : MonoBehaviour
         if(!isActiveAndEnabled || playerAnimator==null || combat==null || !combat.enabled || playerAnimator.IsInTransition(0) || !playerAnimator.GetCurrentAnimatorStateInfo(0).IsName("Idle"))return false;
         if(!useSkill && kind!=AttackKind.LeftJab && kind!=AttackKind.RightStraight)return false;
         if(useSkill && CooldownRemaining(kind)>0)return false;
+        if(useSkill) SkillStarted?.Invoke();
         combat.PrepareAttack(useSkill,swingDirection);
         IsSkillActive=useSkill;
         if(useSkill){readyAt[(int)kind]=Time.time+CooldownDuration(kind);if(actionLock!=null)actionLock.Acquire(this);}

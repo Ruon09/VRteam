@@ -6,6 +6,15 @@ EditorBuildSettings:
   serializedVersion: 2
   m_Scenes:
   - enabled: 1
+    path: Assets/Scene/PlayableLoop/Title.unity
+    guid: c02ed3479e46c754c801b251e0c29030
+  - enabled: 1
+    path: Assets/Scene/PlayableLoop/Battle.unity
+    guid: a332cfd374ee3b34db76c562a59ac88e
+  - enabled: 1
+    path: Assets/Scene/PlayableLoop/Result.unity
+    guid: e83bbd08277c1434c91e59d8a08f5d58
+  - enabled: 0
     path: Assets/Product/TitleScene.unity
     guid: cf0048c6fe420ce4c841432db3258815
   - enabled: 0
@@ -17,16 +26,16 @@ EditorBuildSettings:
   - enabled: 0
     path: Assets/GameMain/Game.unity
     guid: e4d610378cf318448afbcc3e2e567717
-  - enabled: 1
+  - enabled: 0
     path: Assets/Product/Battle.unity
     guid: 468ada3c5bbe414fa4b2b4ec4adfc3f4
-  - enabled: 1
+  - enabled: 0
     path: Assets/Product/BattleResult.unity
     guid: 8841361a297d42b99481bbe2e46a9954
-  - enabled: 1
+  - enabled: 0
     path: Assets/GameMain/BattleResult.unity
     guid: 4014b17b95abff1419257b79d60223dc
-  - enabled: 1
+  - enabled: 0
     path: Assets/Product/ResultScene.unity
     guid: 75834bf62b580324b811010d17e19d92
   - enabled: 0
